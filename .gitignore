@@ -1,0 +1,7 @@
+build/
+review/
+.prtm/
+/profiles/
+*.zip
+.DS_Store
+Thumbs.db

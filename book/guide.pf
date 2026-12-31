@@ -1,0 +1,15 @@
+import cover as guide
+
+pages = art.pages("type/book.typ")
+jacket = art.pages("type/cover.typ")
+first = pages[0]
+inside = jacket[1].layer
+
+// Read the two inside panels left to right and the outside panels in reverse.
+emit manual = [
+  guide.closed(first)
+  frame(first.size, [inside])
+] + pages + [
+  frame(first.size, [at(inside, (-first.width, 0mm))])
+  frame(first.size, [jacket[0].layer])
+]

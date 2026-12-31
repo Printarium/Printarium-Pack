@@ -1,0 +1,3 @@
+from std.binding import saddle
+
+emit body = saddle.impose(art.pages("type/book.typ"))

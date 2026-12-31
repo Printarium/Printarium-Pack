@@ -1,0 +1,24 @@
+from std.layout.pose import translate
+import book.cover as guide
+import case as kit
+
+// Use the measured thickness of the bound guide.
+input thickness: Length = 2.6mm
+
+first = art.pages("book/type/book.typ")[0]
+stock = art.pages("type/kit.typ")
+sleeve = kit.sleeve(stock)
+card = kit.card(stock, "EN")
+manual = part(flat(first.size, thickness)
+  front = [guide.closed(first).layer]
+  checks = [fit.contact(0, "pass", 0)]
+)
+
+// Centre the card across the sleeve and seat it against the book.
+z = -0.7mm - thickness / 2
+cardZ = z - (thickness + card.thickness) / 2
+cardX = (sleeve.width - card.width) / 2
+
+emit sleeve = [sleeve]
+emit manual = [instance("manual", manual, translate((2mm, 2mm, z)))]
+emit pass = [instance("pass", card, translate((cardX, 82mm, cardZ)))]

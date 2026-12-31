@@ -1,0 +1,17 @@
+from std.layout.pose import translate
+import book.cover as guide
+import case as kit
+
+input language: Text = "EN"
+
+stock = art.pages("type/kit.typ")
+sleeve = kit.sleeve(stock)
+cover = guide.cover()
+card = kit.card(stock, language)
+
+// Space the three physical pieces apart for the open model.
+x = sleeve.width + 16mm
+emit sleeve = [sleeve]
+emit cover = [instance("cover", cover, translate((x, 0mm, 0mm)))]
+emit body = art.pages("book/type/book.typ")
+emit pass = [instance("pass", card, translate((x, cover.height + 12mm, 0mm)))]

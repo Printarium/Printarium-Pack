@@ -1,0 +1,84 @@
+// The open edge of each broad panel has a centred finger notch.
+_panel(y: Length, w: Length, h: Length): Region =
+  mid = y + h / 2
+  [path((0mm, y), [
+    line((w, y))
+    line((w, mid - 15mm))
+    line((w - 9mm, mid - 6mm))
+    line((w - 9mm, mid + 6mm))
+    line((w, mid + 15mm))
+    line((w, y + h))
+    line((0mm, y + h))
+  ], closed = true)]
+
+sleeve(pages: [Graphic]): Part =
+  w = 152mm
+  h = 214mm
+  depth = 7mm
+  board = 0.3mm
+  film = 0.05mm
+  back = h + depth
+  edge = back + h
+  // The last wall stops short by the combined board and glue thickness.
+  tab = edge + depth - board - film
+  tongue = path((0mm, tab), [
+    line((w, tab))
+    line((w - 4mm, tab + 12mm))
+    line((4mm, tab + 12mm))
+  ], closed = true)
+  faces = [
+    _panel(0mm, w, h) + disk((74mm, 112mm), 60mm)
+    rect((0mm, h), (w, depth))
+    _panel(back, w, h)
+    rect((0mm, edge), (w, tab - edge))
+    [tongue]
+  ]
+  folds = for i in range(len(faces) - 1)
+    paper.join(i, i + 1, 90deg, mark = "crease")
+  stock = form.fold(faces, folds, thickness = board, radius = 0.15mm)
+  glue = rect((5mm, tab + 2mm), (w - 10mm, 8mm))
+  // The back turns through two right angles in the folded sleeve.
+  shell = part(stock
+    front = [
+      pages[0].layer
+      draw.transform(pages[1].layer, (-1.0, 0.0, 0.0, -1.0, w, edge))
+    ]
+    marks = [mask("glue", glue)]
+    checks = [fit.bond(4, 0, glue, film)]
+  )
+  instance("sleeve", shell)
+
+_instructions(pages: [Graphic], language: Text): Layer =
+  if language == "ZH"
+    art.pages("type/zh.typ")[0].layer
+  else
+    if language == "JA"
+      art.pages("type/ja.typ")[0].layer
+    else
+      require language == "EN", "Choose EN, ZH or JA"
+      pages[3].layer
+
+card(pages: [Graphic], language: Text): Part =
+  w = 85.6mm
+  h = 54mm
+  r = 3mm
+  core = rect((r, r), (w - 2 * r, h - 2 * r))
+  outline = paper.outset(core, r)
+  field = draw.bleed(fill(outline, spot("Ember", "#EB481B")))
+
+  // Leave a 1 mm unprinted border around the entire QR frame.
+  edge = 5mm
+  square = 22mm
+  x = w - edge - square
+  y = (h - square) / 2
+  require min(x, min(y, edge)) >= 4mm, "Keep the QR frame 4 mm from trim"
+  zone = rect((x, y), (square, square))
+  back = draw.group([
+    _instructions(pages, language)
+    draw.knockout(paper.outset(zone, 1mm))
+    code.variable("ticket", zone, "ticket", code.qr())
+  ])
+  part(form.fold([outline], thickness = 2.2mm)
+    front = [field, clip(outline, pages[2].layer)]
+    reverse = [field, clip(outline, back)]
+  )

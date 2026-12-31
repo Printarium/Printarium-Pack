@@ -1,0 +1,37 @@
+// Transfer the 100-unit swallow to the right panel at 1 mm per unit.
+_bird(points: [(Int, Int)]): Path =
+  vertices = for p in points
+    point(170mm + p[0] * 1mm, 162mm - p[1] * 1mm)
+  edges = for v in vertices[1..]
+    line(v)
+  path(vertices[0], edges, closed = true)
+
+_wings(): Region =
+  [
+    _bird([(8, 13), (50, 36), (37, 58)])
+    _bird([(6, 37), (32, 64), (21, 83)])
+  ]
+
+_torso(): Region =
+  [_bird([(21, 91), (58, 29), (81, 29), (96, 45), (74, 45), (59, 74)])]
+
+_exterior(page: Graphic): Layer =
+  draw.group([page.layer, fill(_torso(), spot("Night", "#182737"))])
+
+cover(): Part =
+  pages = art.pages("type/cover.typ")
+  panelSize = size(148mm, 210mm)
+  back = rect((0mm, 0mm), panelSize)
+  front = rect((panelSize.w, 0mm), panelSize) + _wings()
+  spine = paper.join(0, 1, 0deg, mark = "crease")
+  part(form.fold([back, front], [spine], thickness = 0.3mm)
+    front = [_exterior(pages[0])]
+    reverse = [pages[1].layer]
+    marks = [mask("varnish", _torso())]
+  )
+
+// The reader, proof and assembled model look through the actual die paths.
+closed(first: Graphic): Graphic =
+  outer = _exterior(art.pages("type/cover.typ")[0])
+  under = clip(_wings(), at(first.layer, (first.width, 0mm)))
+  frame(first.size, [at(draw.group([outer, under]), (-first.width, 0mm))])

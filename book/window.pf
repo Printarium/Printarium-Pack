@@ -1,0 +1,7 @@
+import cover as guide
+
+first = art.pages("type/book.typ")[0]
+emit window = [frame(size(2 * first.width, first.height), [
+  guide.closed(first).layer
+  at(first.layer, (first.width, 0mm))
+])]

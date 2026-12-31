@@ -1,0 +1,4 @@
+import cover as guide
+
+emit cover = [guide.cover()]
+emit body = art.pages("type/book.typ")
